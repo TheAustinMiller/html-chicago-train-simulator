@@ -38,11 +38,11 @@ button.on{background:#e8edf5;color:#0b1018;border-color:transparent}
 <div id="tm"></div><div id="sb"></div>
 <input id="sl" type="range" min="0" max="1439" step="1" aria-label="Time of day">
 <div class="row" id="sp"></div>
-<div class='row'><button id='wd' class='on'>Weekday</button><button id='we'>Weekend</button></div><button id='pl'>Play the commute game</button>
+<div class='row'><button id='wd' class='on'>Weekday</button><button id='we'>Weekend</button><button id='dz' class='on'>Incidents</button></div><button id='pl'>Play the commute game</button>
 <div id="lg"></div>
 </div>
 <div class="p" id="zm"><button id="zi">+</button><button id="zo">−</button><button id="ft">All</button><button id="lp">Loop</button></div>
-<div class="p" id="info" hidden><i id="ic"></i><div><span id="it"></span><span id="is"></span></div><button id="un">Release</button></div>
+<div class="p" id="info" hidden><i id="ic"></i><div><span id="it"></span><span id="is"></span></div><button id='sx'>Stall</button><button id="un">Release</button></div>
 <div class='p' id='gm' hidden></div><div id='toast' hidden></div><div id="ht">Scroll to zoom, drag to pan, click a train to follow it</div>
 <script>
 const $=s=>document.querySelector(s),cv=$('#c'),g=cv.getContext('2d');
@@ -73,8 +73,8 @@ const S=[
 {n:'Red',c:'#e8274b',o:'How Loy Bry Arg Wil She AdR Bel Ful NCl Div Chi Gra SL Jac Roo Cer S35 R47 R63 R79 R95',w:hw(4,7,12,1)},
 {n:'Blue',c:'#1fa7ea',o:'Ohr Ros BHa Jef IrB BBe Log BCa BDa BDv BGr CL Jac Cln UIC IMD BWe Pul BCi BAu BOP BHF For',w:hw(5,8,15,1)},
 {n:'Brown',c:'#a96d3b',o:'Kim Wst Dam Irv AdB Sou Bel Wel Ful Arm Sed ChB MM',l:'-NW WWl Q -SW LV Lib -SE AW WW -NE SL CL -NW',w:hw(5,9,14)},
-{n:'Green',c:'#22b14c',o:GN+' Hal A63',w:hw(11,16,24)},
-{n:'Green',c:'#22b14c',o:GN+' CG',w:hw(11,16,24),off:5},
+{n:'Green',c:'#22b14c',o:GN+' Hal A63',w:hw(15,20,28)},
+{n:'Green',c:'#22b14c',o:GN+' CG',w:hw(15,20,28),off:5},
 {n:'Orange',c:'#ff5a2c',o:'Mid OPu OKe OWe O35 OAs OHa Roo',l:'-SE Lib LV -SW Q WWl -NW CL SL -NE WW AW',w:hw(6,10,15)},
 {n:'Pink',c:'#ee86b3',o:'P54 PPu PKe PWe PDa P18 Pol GAs Cli CL',l:'SL -NE WW AW -SE Lib LV -SW Q WWl -NW',w:hw(8,12,18)},
 {n:'Purple',c:'#9a5df0',o:'Lin Cen Fos Dav Dmp SBl How',w:hw(10,15,20)},
@@ -94,10 +94,10 @@ S.forEach((v,i)=>{
  v.nd.forEach((n,k)=>{const q=v.nd[k+1]||n,p=v.nd[k+1]?n:v.nd[k-1];n.a=Math.atan2(q.y-p.y,q.x-p.x)});
  let a=0,pv=-1;const ev=[];
  v.nd.forEach((n,k)=>{if(!n.stop)return;
-  if(pv>=0)a+=Math.max(.4,(v.s[k]-v.s[pv])/((LS.has(b[pv])||LS.has(b[k]))?20:36)*60);
+  if(pv>=0)a+=Math.max(.4,(v.s[k]-v.s[pv])/((LS.has(b[pv])||LS.has(b[k]))?26:36)*60);
   ev.push({n:k,a,d:a+n.dw});a+=n.dw;pv=k});
  v.ev=ev;v.dur=ev[ev.length-1].a+.8;
- v.lb=v.lb||v.n+' Line';
+ v.lb=v.lb||v.n+' Line';v.tg=(v.one||'BrownGreenOrangePink'.includes(v.n))?'X':v.n;
  v.d1=v.dn||(l.length?'the Loop':v.nd[v.lim].n);v.d2=v.dn||v.nd[0].n;
 });
 const SU=Object.values(ST).filter(s=>s.u);
@@ -110,11 +110,11 @@ function build(){S.forEach(v=>{const a=[];if(!(v.wd&&wk)){let t=v.off||0;while(t
 function pos(v,u){
  const E=v.ev,N=v.nd;let i=0;while(i<E.length-1&&u>=E[i+1].a)i++;
  const e=E[i];
- if(i==E.length-1||u<e.d){const n=e.n,nd=N[n];return{x:nd.x,y:nd.y,a:N[n?n-1:0].a,k:i,run:0}}
+ if(i==E.length-1||u<e.d){const n=e.n,nd=N[n];return{x:nd.x,y:nd.y,a:N[n?n-1:0].a,k:i,run:0,s:v.s[n]}}
  const f=E[i+1],q=(u-e.d)/(f.a-e.d),w=q*q*(3-2*q),arc=v.s[e.n]+w*(v.s[f.n]-v.s[e.n]);
  let m=e.n;while(m<f.n-1&&v.s[m+1]<=arc)m++;
  const t2=(arc-v.s[m])/((v.s[m+1]-v.s[m])||1),A=N[m],B=N[m+1];
- return{x:A.x+(B.x-A.x)*t2,y:A.y+(B.y-A.y)*t2,a:A.a,k:i+1,run:1}
+ return{x:A.x+(B.x-A.x)*t2,y:A.y+(B.y-A.y)*t2,a:A.a,k:i+1,run:1,s:arc}
 }
 
 // ---- state / camera ----
@@ -161,7 +161,11 @@ const SH=[0,-1440];
 function step(dt){
  if(!pause)t=(t+dt*spd/60)%1440;
  TR=[];const cnt={};
- for(const v of S)for(const d of v.dp)for(const sh of SH){const u=t-d-sh;if(u<0||u>=v.dur)continue;cnt[v.n]=(cnt[v.n]||0)+1;TR.push({v,u,k:v.i+'.'+d+'.'+sh,p:pos(v,u)})}
+ const dS=pause?0:dt*spd/60,dd=((t-pt+2160)%1440)-720;if(Math.abs(dd-dS)>1.5)DL={};pt=t;
+ for(const v of S)for(const d of v.dp)for(const sh of SH){const u=t-d-sh;if(u<0)continue;const k=v.i+'.'+d+'.'+sh,s=DL[k]||(DL[k]={dl:0,ho:0,hd:0,ov:0}),ue=u-s.dl;if(ue>=v.dur)continue;cnt[v.n]=(cnt[v.n]||0)+1;TR.push({v,u:ue,k,s,fr:0,p:pos(v,ue)})}
+ for(const A of TR){let fr=A.s.ho>0?1:0;if(!fr&&A.s.ov<=0){const ca=Math.cos(A.p.a),sa=Math.sin(A.p.a);for(const B of TR){if(B===A||B.v.tg!=A.v.tg)continue;let al;if(B.v===A.v)al=B.p.s-A.p.s;else{const bx=B.p.x-A.p.x,by=B.p.y-A.p.y;al=bx*ca+by*sa;if(Math.abs(-bx*sa+by*ca)>.08||Math.cos(A.p.a-B.p.a)<.8)continue}if(al<-.02||al>.42||(al<.02&&A.k<B.k))continue;const q=Math.min(1,(.42-al)/.25);if(q>fr){fr=q;A.bl=B}}}A.fr=fr}
+ for(const A of TR){const s=A.s;if(s.ho>0){s.ho-=dS;s.dl+=dS}else{s.dl+=dS*A.fr;if(A.fr<.05&&s.dl>0)s.dl=Math.max(0,s.dl-dS*.2)}let c=A,n=0,ring=0;while(c&&c.fr>.9&&n++<40){c=c.bl;if(c===A){ring=1;break}}s.hd=ring?s.hd+dS:0;if(s.hd>3){s.ov=2;s.hd=0}if(s.ov>0)s.ov-=dS}
+ if(INC&&dS&&TR.length&&Math.random()<dS*.035){const A=TR[Math.random()*TR.length|0];if(A.u>1&&A.s.ho<=0&&A.p.k<A.v.ev.length-1){A.s.ho=3+Math.random()*7;toast(A.v.lb+': train held up near '+A.v.nd[A.v.ev[A.p.k].n].n,4500)}}
  if(foc){const T=TR.find(x=>x.k==foc);if(T){Tg.x=T.p.x;Tg.y=T.p.y}else foc=null}
  const f=1-Math.exp(-dt*(foc?12:9));
  V.x+=(Tg.x-V.x)*f;V.y+=(Tg.y-V.y)*f;V.z*=Math.pow(Tg.z/V.z,f);
@@ -197,7 +201,7 @@ function step(dt){
   if(T.k==foc){g.beginPath();g.arc(0,0,L*.8+5+Math.sin(performance.now()/200)*2,0,6.2832);g.strokeStyle=v.c;g.lineWidth=2;g.stroke()}
   g.beginPath();g.roundRect?g.roundRect(-L/2,-Wd/2,L,Wd,Wd/2):g.rect(-L/2,-Wd/2,L,Wd);
   g.fillStyle=v.c;g.fill();g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=1.2;g.stroke();
-  g.beginPath();g.moveTo(L/2-Wd*.12,0);g.lineTo(L/2-Wd*.62,-Wd*.28);g.lineTo(L/2-Wd*.62,Wd*.28);g.closePath();g.fillStyle='#fff';g.fill();
+  g.beginPath();g.moveTo(L/2-Wd*.12,0);g.lineTo(L/2-Wd*.62,-Wd*.28);g.lineTo(L/2-Wd*.62,Wd*.28);g.closePath();g.fillStyle='#fff';g.fill();if(T.s.ho>0||T.fr>.5){g.beginPath();g.arc(0,0,L*.8+4+Math.sin(performance.now()/130)*1.5,0,6.2832);g.strokeStyle=T.s.ho>0?'#ff4d4d':'#ffb020';g.lineWidth=2;g.stroke()}
   g.restore()}
  if(G.on)gdraw(dt,sc,z);
  // HUD
@@ -212,7 +216,7 @@ function step(dt){
  if(T){const v=T.v,e=v.ev[T.p.k],nm=v.nd[e.n].n;
   $('#ic').style.background=v.c;
   $('#it').textContent=v.lb+' to '+(e.n<=v.lim?v.d1:v.d2);
-  $('#is').textContent=T.p.run?'Next stop: '+nm:'Stopped at '+nm}
+  $('#sx').textContent=T.s.ho>0?'Restart':'Stall';$('#is').textContent=(T.s.ho>1e6?'Stalled. ':T.s.ho>0?'Held, signal problem. ':T.fr>.5?'Held behind another train. ':'')+(T.p.run?'Next stop: '+nm:'Stopped at '+nm)+(T.s.dl>.5?', '+Math.round(T.s.dl)+' min late':'')}
 }
 /* ---- commute game ---- */
 const G={on:0,gt:0,sc:0,n:0,mode:'plat',h:''},COL={};S.forEach(v=>COL[v.n]=v.c);
@@ -250,6 +254,7 @@ g.restore();
 let st;if(G.mode=='ride'&&T){const e=T.v.ev[T.p.k],n=T.v.nd[e.n].n;st='Riding the '+T.v.lb+' to '+(e.n<=T.v.lim?T.v.d1:T.v.d2)+'. '+(T.p.run?'Next stop: '+n:'Stopped at '+n)}else if(G.mode=='walk')st='Walking to '+ST[G.to].n+'...';else st='On the platform at '+ST[G.st].n+dots(G.st)+'. Click a ringed train to board.';
 const can=G.mode=='ride'&&T&&!T.p.run,h=`<b>Trip ${G.n}/5</b> &middot; Score ${G.sc}<br>Go to <b style='color:#ffd24a'>${d.n}</b>${dots(G.dest)}<br><span style='color:#8d99ab'>${Math.round(G.gt-G.t0)} min elapsed, par ${G.par}</span><div style='margin:8px 0'>${st}</div><button id='ex'${can?" class='on'":' disabled'}>Get off (E)</button> <button id='qt'>Quit</button>`;
 if(h!==G.h){G.h=h;$('#gm').innerHTML=h}}
+let DL={},pt=t,INC=1;$('#sx').onclick=()=>{const T=foc&&TR.find(x=>x.k==foc);if(T)T.s.ho=T.s.ho>0?0:1e9};$('#dz').onclick=()=>{INC=!INC;$('#dz').classList.toggle('on',INC)};
 build();fit();V.x=Tg.x;V.y=Tg.y;V.z=Tg.z;
 requestAnimationFrame(function F(n){const dt=Math.min(.1,(n-last)/1e3);last=n;step(dt);requestAnimationFrame(F)});
 </script></body></html>
